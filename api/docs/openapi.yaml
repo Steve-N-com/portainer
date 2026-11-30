@@ -104,7 +104,7 @@ info:
     name: zlib
     url: https://github.com/portainer/portainer/blob/HEAD/LICENSE
   title: PortainerCE API
-  version: 2.45.3
+  version: 2.45.4
 paths:
   /auth:
     post:
@@ -404,6 +404,8 @@ paths:
                 $ref: "#/components/schemas/customtemplates.fileResponse"
         "400":
           description: Invalid request
+        "403":
+          description: Access denied to resource
         "404":
           description: Custom template not found
         "500":
@@ -2459,7 +2461,7 @@ paths:
         "403":
           description: Permission denied
         "404":
-          description: endpoint not found
+          description: endpoint not found, or service not found or not accessible
         "500":
           description: Server error
       security:
@@ -9820,13 +9822,6 @@ paths:
           required: true
           schema:
             type: integer
-        - description: Stacks created before version 1.18.0 might not have an associated
-            environment(endpoint) identifier. Use this optional parameter to set
-            the environment(endpoint) identifier used by the stack.
-          in: query
-          name: endpointId
-          schema:
-            type: integer
       requestBody:
         content:
           application/json:
@@ -9871,7 +9866,7 @@ paths:
           required: true
           schema:
             type: integer
-        - description: Environment identifier
+        - description: Environment(Endpoint) identifier the stack belongs to
           in: query
           name: endpointId
           required: true
@@ -9913,7 +9908,7 @@ paths:
           required: true
           schema:
             type: integer
-        - description: Environment identifier
+        - description: Environment(Endpoint) identifier the stack belongs to
           in: query
           name: endpointId
           required: true
@@ -11910,6 +11905,10 @@ paths:
           description: OK
         "400":
           description: Bad Request
+        "403":
+          description: Forbidden
+        "404":
+          description: Not Found
         "409":
           description: Conflict
         "500":

@@ -108,7 +108,7 @@
               <por-switch-field
                 label-class="'col-sm-2'"
                 checked="state.DisplayUptime"
-                label="'Display uptime / created'"
+                label="'Display update / created'"
                 on-change="(handleChangeDisplayUptime)"
               ></por-switch-field>
             </div>
@@ -228,8 +228,7 @@
                 </div>
                 <div ng-if="state.DisplayImage">Image: {{ task.Spec.ContainerSpec.Image | hideshasum }}</div>
                 <div ng-if="state.DisplayStatus">Status: {{ task.Status.State }}</div>
-                <div ng-if="state.DisplayUptime">Created: {{ task.CreatedAt | getisodate }}</div>
-                <div ng-if="state.DisplayUptime">Uptime: {{ formatUptime(task.CreatedAt) }}</div>
+                <div ng-if="state.DisplayUptime">Update: {{ task.Updated | getisodate }}</div>
                 <div ng-if="!(state.DisplayResourceAllocations && state.DisplayActualResourceUsage) && task.Spec.Resources.Limits.MemoryBytes">Memory limit: {{ formatMemoryBytes(task.Spec.Resources.Limits.MemoryBytes) }}</div>
                 <div ng-if="!(state.DisplayResourceAllocations && state.DisplayActualResourceUsage) && task.Spec.Resources.Limits.NanoCPUs">CPU limit: {{ task.Spec.Resources.Limits.NanoCPUs / 1000000000 }}</div>
                 <div class="task_resource_charts" ng-if="state.DisplayResourceAllocations && state.DisplayActualResourceUsage">
@@ -278,7 +277,6 @@
                 <div ng-if="state.DisplayImage">Image: {{ container.Image | hideshasum }}</div>
                 <div ng-if="state.DisplayStatus">Status: {{ container.StatusText }}</div>
                 <div ng-if="state.DisplayUptime">Created: {{ container.Created * 1000 | getisodate }}</div>
-                <div ng-if="state.DisplayUptime">Uptime: {{ formatUptime(container.Created) }}</div>
                 <div class="task_resource_charts" ng-if="state.DisplayResourceAllocations && state.DisplayActualResourceUsage">
                   <div class="task_resource_metric" style="margin-top: 8px;">
                     <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px;">

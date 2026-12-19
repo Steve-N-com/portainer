@@ -41,6 +41,9 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
       DisplayStandaloneContainers: true,
       DisplayResourceAllocations: true,
       DisplayActualResourceUsage: true,
+      DisplayImage: true,
+      DisplayStatus: true,
+      DisplayUptime: true,
       refreshRate: '5',
     };
 
@@ -82,6 +85,27 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
       });
     };
 
+    $scope.handleChangeDisplayImage = function handleChangeDisplayImage(enabled) {
+      $scope.$evalAsync(() => {
+        $scope.state.DisplayImage = enabled;
+        $scope.changeDisplayImage();
+      });
+    };
+
+    $scope.handleChangeDisplayStatus = function handleChangeDisplayStatus(enabled) {
+      $scope.$evalAsync(() => {
+        $scope.state.DisplayStatus = enabled;
+        $scope.changeDisplayStatus();
+      });
+    };
+
+    $scope.handleChangeDisplayUptime = function handleChangeDisplayUptime(enabled) {
+      $scope.$evalAsync(() => {
+        $scope.state.DisplayUptime = enabled;
+        $scope.changeDisplayUptime();
+      });
+    };
+
     $scope.$on('$destroy', function () {
       stopRepeater();
     });
@@ -114,6 +138,18 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
     $scope.changeDisplayActualResourceUsage = function () {
       var value = $scope.state.DisplayActualResourceUsage;
       LocalStorage.storeSwarmVisualizerSettings('display_actual_resource_usage', value);
+    };
+
+    $scope.changeDisplayImage = function () {
+      LocalStorage.storeSwarmVisualizerSettings('display_image', $scope.state.DisplayImage);
+    };
+
+    $scope.changeDisplayStatus = function () {
+      LocalStorage.storeSwarmVisualizerSettings('display_status', $scope.state.DisplayStatus);
+    };
+
+    $scope.changeDisplayUptime = function () {
+      LocalStorage.storeSwarmVisualizerSettings('display_uptime', $scope.state.DisplayUptime);
     };
 
     $scope.changeUpdateRepeater = function () {
@@ -542,6 +578,15 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
 
       var displayActualResourceUsage = LocalStorage.getSwarmVisualizerSettings('display_actual_resource_usage');
       if (displayActualResourceUsage !== undefined && displayActualResourceUsage !== null) $scope.state.DisplayActualResourceUsage = displayActualResourceUsage;
+
+      var displayImage = LocalStorage.getSwarmVisualizerSettings('display_image');
+      if (displayImage !== undefined && displayImage !== null) $scope.state.DisplayImage = displayImage;
+
+      var displayStatus = LocalStorage.getSwarmVisualizerSettings('display_status');
+      if (displayStatus !== undefined && displayStatus !== null) $scope.state.DisplayStatus = displayStatus;
+
+      var displayUptime = LocalStorage.getSwarmVisualizerSettings('display_uptime');
+      if (displayUptime !== undefined && displayUptime !== null) $scope.state.DisplayUptime = displayUptime;
 
       var refreshRate = LocalStorage.getSwarmVisualizerSettings('refresh_rate');
       if (refreshRate !== undefined && refreshRate !== null) $scope.state.refreshRate = refreshRate;

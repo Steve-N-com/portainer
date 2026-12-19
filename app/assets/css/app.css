@@ -474,7 +474,7 @@ input[type='checkbox'] {
 
 .visualizer_container .node .tasks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   align-items: start;
   gap: 5px;
   margin-top: 5px;

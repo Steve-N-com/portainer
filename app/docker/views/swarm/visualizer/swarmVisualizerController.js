@@ -27,6 +27,17 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
   function ($q, $scope, $document, $timeout, NodeService, ServiceService, TaskService, ContainerService, EndpointProvider, Notifications, LocalStorage) {
     $scope.Math = Math;
 
+    // Count distinct services represented on a node, respecting the running-only filter.
+    $scope.getNodeServiceColumnCount = function (node) {
+      var serviceIds = new Set();
+      (node.Tasks || []).forEach(function (task) {
+        if (task.ServiceId && (!$scope.state.DisplayOnlyRunningTasks || (task.Status && task.Status.State === 'running'))) {
+          serviceIds.add(task.ServiceId);
+        }
+      });
+      return Math.max(1, serviceIds.size);
+    };
+
     $scope.formatMemoryBytes = function (bytes) {
       if (typeof bytes !== 'number' || !isFinite(bytes)) return 'Unavailable';
       var divisor = bytes >= 1073741824 ? 1073741824 : 1048576;

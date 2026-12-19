@@ -60,6 +60,13 @@ export type BuildRuntimeInfo = {
   Env?: Array<string>;
 };
 
+export type ContainersRecreatePayload = {
+  /**
+   * PullImage if true will pull the image
+   */
+  PullImage?: boolean;
+};
+
 export type ContainersContainerGpusResponse = {
   gpus?: string;
 };
@@ -2447,6 +2454,10 @@ export type PortainerEdgeStackDeploymentStatus = {
   RollbackTo?: number;
   Time?: number;
   Type?: PortainerEdgeStackStatusType;
+  /**
+   * UpdaterPhase is the step the updater reported, only set for agent update edge stacks
+   */
+  UpdaterPhase?: PortainerUpdaterPhase;
   Version?: number;
 };
 
@@ -3600,6 +3611,10 @@ export type PortainerStackDeploymentInfo = {
    */
   FileVersion?: number;
   /**
+   * HelmConfig is the Helm configuration used for deploying the stack
+   */
+  HelmConfig?: PortainerHelmConfig;
+  /**
    * ReferenceName is the git reference (branch/tag) used for deploying the stack
    */
   ReferenceName?: string;
@@ -3977,6 +3992,32 @@ export type PortainerTemplateVolume = {
    */
   readonly?: boolean;
 };
+
+export const PortainerUpdaterPhase = {
+  /**
+   * UpdaterPhaseStarted
+   */
+  UPDATER_PHASE_STARTED: 'started',
+  /**
+   * UpdaterPhasePulling
+   */
+  UPDATER_PHASE_PULLING: 'pulling',
+  /**
+   * UpdaterPhaseSucceeded
+   */
+  UPDATER_PHASE_SUCCEEDED: 'succeeded',
+  /**
+   * UpdaterPhaseFailed
+   */
+  UPDATER_PHASE_FAILED: 'failed',
+  /**
+   * UpdaterPhaseAlreadyInProgress
+   */
+  UPDATER_PHASE_ALREADY_IN_PROGRESS: 'already_in_progress',
+} as const;
+
+export type PortainerUpdaterPhase =
+  (typeof PortainerUpdaterPhase)[keyof typeof PortainerUpdaterPhase];
 
 export type PortainerUser = {
   /**
@@ -13838,9 +13879,9 @@ export type DockerContainerGpusInspectData = {
      */
     environmentId: number;
     /**
-     * Container identifier
+     * Container identifier (full ID, short ID or name)
      */
-    containerId: number;
+    containerId: string;
   };
   query?: never;
   url: '/docker/{environmentId}/containers/{containerId}/gpus';
@@ -13851,6 +13892,10 @@ export type DockerContainerGpusInspectErrors = {
    * Bad request
    */
   400: unknown;
+  /**
+   * Permission denied to access the container
+   */
+  403: unknown;
   /**
    * Environment or container not found
    */
@@ -13870,6 +13915,51 @@ export type DockerContainerGpusInspectResponses = {
 
 export type DockerContainerGpusInspectResponse =
   DockerContainerGpusInspectResponses[keyof DockerContainerGpusInspectResponses];
+
+export type DockerContainerRecreateData = {
+  /**
+   * Recreate options
+   */
+  body?: ContainersRecreatePayload;
+  path: {
+    /**
+     * Environment identifier
+     */
+    environmentId: number;
+    /**
+     * Container identifier (full ID, short ID or name)
+     */
+    containerId: string;
+  };
+  query?: never;
+  url: '/docker/{environmentId}/containers/{containerId}/recreate';
+};
+
+export type DockerContainerRecreateErrors = {
+  /**
+   * Invalid request
+   */
+  400: unknown;
+  /**
+   * Permission denied to recreate the container
+   */
+  403: unknown;
+  /**
+   * Environment or container not found
+   */
+  404: unknown;
+  /**
+   * Server error
+   */
+  500: unknown;
+};
+
+export type DockerContainerRecreateResponses = {
+  /**
+   * Success
+   */
+  200: unknown;
+};
 
 export type DockerDashboardData = {
   body?: never;
@@ -16085,6 +16175,14 @@ export type EndpointRegistriesListData = {
 };
 
 export type EndpointRegistriesListErrors = {
+  /**
+   * Access denied to the environment or namespace
+   */
+  403: unknown;
+  /**
+   * Environment not found
+   */
+  404: unknown;
   /**
    * Server error
    */
@@ -22399,6 +22497,10 @@ export type RegistryPingErrors = {
    */
   400: unknown;
   /**
+   * Permission denied
+   */
+  403: unknown;
+  /**
    * Server error
    */
   500: unknown;
@@ -24228,6 +24330,10 @@ export type TeamUpdateErrors = {
    * Team not found
    */
   404: unknown;
+  /**
+   * A team with the same name already exists
+   */
+  409: unknown;
   /**
    * Server error
    */

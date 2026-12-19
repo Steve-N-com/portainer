@@ -435,6 +435,9 @@ input[type='checkbox'] {
 }
 
 .visualizer_container .node {
+  flex: 1 1 520px;
+  min-width: min(100%, 320px);
+  max-width: 100%;
   border: 1px dashed var(--blue-2);
   background-color: rgb(51, 122, 183);
   background-color: rgba(51, 122, 183, 0.1);
@@ -470,9 +473,16 @@ input[type='checkbox'] {
 }
 
 .visualizer_container .node .tasks {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: start;
+  gap: 5px;
   margin-top: 5px;
+}
+
+.visualizer_container .node .tasks .task {
+  min-width: 0;
+  margin: 0;
 }
 
 .visualizer_container .node .tasks .task {

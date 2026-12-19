@@ -27,22 +27,6 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
   function ($q, $scope, $document, $timeout, NodeService, ServiceService, TaskService, ContainerService, EndpointProvider, Notifications, LocalStorage) {
     $scope.Math = Math;
 
-    // Count distinct services with at least one running task on a node.
-    $scope.getNodeServiceCount = function (node) {
-      var serviceIds = new Set();
-      (node.Tasks || []).forEach(function (task) {
-        if (task.ServiceId && task.Status && task.Status.State === 'running') {
-          serviceIds.add(task.ServiceId);
-        }
-      });
-      return serviceIds.size;
-    };
-
-    // Use the live service count to determine how many base node columns are needed.
-    $scope.getNodeColumnSpan = function (node) {
-      return Math.max(1, Math.ceil($scope.getNodeServiceCount(node) / 7));
-    };
-
     $scope.formatMemoryBytes = function (bytes) {
       if (typeof bytes !== 'number' || !isFinite(bytes)) return 'Unavailable';
       var divisor = bytes >= 1073741824 ? 1073741824 : 1048576;

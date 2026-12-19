@@ -106,20 +106,6 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
       });
     };
 
-    $scope.formatUptime = function (createdAt) {
-      if (!createdAt) return 'Unavailable';
-      var created = typeof createdAt === 'number' ? new Date(createdAt * 1000) : new Date(createdAt);
-      if (isNaN(created.getTime())) return 'Unavailable';
-      var seconds = Math.max(0, Math.floor((Date.now() - created.getTime()) / 1000));
-      var days = Math.floor(seconds / 86400);
-      var hours = Math.floor((seconds % 86400) / 3600);
-      var minutes = Math.floor((seconds % 3600) / 60);
-      if (days) return days + 'd ' + hours + 'h';
-      if (hours) return hours + 'h ' + minutes + 'm';
-      if (minutes) return minutes + 'm';
-      return seconds + 's';
-    };
-
     $scope.$on('$destroy', function () {
       stopRepeater();
     });

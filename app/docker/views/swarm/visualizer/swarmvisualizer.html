@@ -185,7 +185,7 @@
                 </div>
               </div>
             </div>
-            <div class="tasks" ng-style="{ 'grid-template-columns': 'repeat(' + getNodeServiceColumnCount(node) + ', minmax(0, 1fr))' }">
+            <div class="tasks">
               <div
                 class="task task_{{ task.Status.State | visualizerTask }}"
                 style="border: 2px solid {{ (task.StackName || task.ServiceName) | visualizerTaskBorderColor }}"

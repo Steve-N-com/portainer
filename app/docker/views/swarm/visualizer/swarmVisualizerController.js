@@ -42,6 +42,7 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
       DisplayStandaloneContainers: true,
       DisplayResourceAllocations: true,
       DisplayActualResourceUsage: true,
+      DisplayLimits: true,
       DisplayImage: true,
       DisplayStatus: true,
       DisplayUptime: true,
@@ -83,6 +84,13 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
         if (enabled && $scope.state.DisplayResourceAllocations && $scope.nodes) {
           refreshNodeResourceUsage($scope.nodes);
         }
+      });
+    };
+
+    $scope.handleChangeDisplayLimits = function handleChangeDisplayLimits(enabled) {
+      $scope.$evalAsync(() => {
+        $scope.state.DisplayLimits = enabled;
+        $scope.changeDisplayLimits();
       });
     };
 
@@ -143,6 +151,11 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
     $scope.changeDisplayActualResourceUsage = function () {
       var value = $scope.state.DisplayActualResourceUsage;
       LocalStorage.storeSwarmVisualizerSettings('display_actual_resource_usage', value);
+    };
+
+    $scope.changeDisplayLimits = function () {
+      var value = $scope.state.DisplayLimits;
+      LocalStorage.storeSwarmVisualizerSettings('display_limits', value);
     };
 
     $scope.changeDisplayImage = function () {
@@ -583,6 +596,9 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
 
       var displayActualResourceUsage = LocalStorage.getSwarmVisualizerSettings('display_actual_resource_usage');
       if (displayActualResourceUsage !== undefined && displayActualResourceUsage !== null) $scope.state.DisplayActualResourceUsage = displayActualResourceUsage;
+
+      var displayLimits = LocalStorage.getSwarmVisualizerSettings('display_limits');
+      if (displayLimits !== undefined && displayLimits !== null) $scope.state.DisplayLimits = displayLimits;
 
       var displayImage = LocalStorage.getSwarmVisualizerSettings('display_image');
       if (displayImage !== undefined && displayImage !== null) $scope.state.DisplayImage = displayImage;

@@ -36,6 +36,7 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
 
     $scope.state = {
       ShowInformationPanel: true,
+      ShowOptions: false,
       DisplayOnlyRunningTasks: false,
       DisplayNodeLabels: false,
       DisplayStandaloneContainers: true,
@@ -113,6 +114,10 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
     $scope.changeShowInformationPanel = function (value) {
       $scope.state.ShowInformationPanel = value;
       LocalStorage.storeSwarmVisualizerSettings('show_info_panel', value);
+    };
+
+    $scope.changeShowOptions = function (value) {
+      $scope.state.ShowOptions = value;
     };
 
     $scope.changeDisplayOnlyRunningTasks = function () {

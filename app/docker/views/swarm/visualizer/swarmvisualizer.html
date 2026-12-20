@@ -242,8 +242,8 @@
                 <div ng-if="state.DisplayImage">Image: {{ task.Spec.ContainerSpec.Image | hideshasum }}</div>
                 <div ng-if="state.DisplayStatus">Status: {{ task.Status.State }}</div>
                 <div ng-if="state.DisplayUptime">Update: {{ task.Updated | getisodate }}</div>
-                <div ng-if="!state.DisplayActualResourceUsage && state.DisplayLimits && task.Spec.Resources.Limits.MemoryBytes">Memory limit: {{ formatMemoryBytes(task.Spec.Resources.Limits.MemoryBytes) }}</div>
-                <div ng-if="!state.DisplayActualResourceUsage && state.DisplayLimits && task.Spec.Resources.Limits.NanoCPUs">CPU limit: {{ task.Spec.Resources.Limits.NanoCPUs / 1000000000 }}</div>
+                <div ng-if="!(state.DisplayResourceAllocations && state.DisplayActualResourceUsage) && state.DisplayLimits && task.Spec.Resources.Limits.MemoryBytes">Memory limit: {{ formatMemoryBytes(task.Spec.Resources.Limits.MemoryBytes) }}</div>
+                <div ng-if="!(state.DisplayResourceAllocations && state.DisplayActualResourceUsage) && state.DisplayLimits && task.Spec.Resources.Limits.NanoCPUs">CPU limit: {{ task.Spec.Resources.Limits.NanoCPUs / 1000000000 }}</div>
                 <div class="task_resource_charts" ng-if="state.DisplayResourceAllocations && state.DisplayActualResourceUsage">
                   <div class="task_resource_metric" ng-if="task.Spec.Resources.Limits.NanoCPUs > 0" style="margin-top: 8px;">
                     <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px;">

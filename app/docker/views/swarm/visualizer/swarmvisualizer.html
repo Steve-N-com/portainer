@@ -99,6 +99,16 @@
             <div class="col-sm-12">
               <por-switch-field
                 label-class="'col-sm-2'"
+                checked="state.EnableLinks"
+                label="'Enable links'"
+                on-change="(handleChangeEnableLinks)"
+              ></por-switch-field>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="col-sm-12">
+              <por-switch-field
+                label-class="'col-sm-2'"
                 checked="state.DisplayRegistryIcons"
                 label="'Display registry icons'"
                 on-change="(handleChangeDisplayRegistryIcons)"
@@ -168,7 +178,10 @@
             <div class="node_info">
               <div>
                 <div>
-                  <b>{{ node.Name || node.Hostname }}</b>
+                  <b>
+                    <a ng-if="state.EnableLinks" ui-sref="docker.nodes.node({ id: node.Id })">{{ node.Name || node.Hostname }}</a>
+                    <span ng-if="!state.EnableLinks">{{ node.Name || node.Hostname }}</span>
+                  </b>
                   <span class="node_platform">
                     <pr-icon ng-if="node.PlatformOS === 'linux'" icon="'svg-linux'"></pr-icon>
                     <pr-icon ng-if="node.PlatformOS === 'windows'" icon="'layout-grid'"></pr-icon>

@@ -260,6 +260,7 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
         if (parts.length < 3) return null;
         return 'https://github.com/' + encodeURIComponent(parts[0]) + '/' + encodeURIComponent(parts[1]) + '/pkgs/container/' + encodeURIComponent(parts.slice(2).join('/'));
       }
+      if (registry === 'docker.elastic.co') return 'https://www.docker.elastic.co/r/' + encodeURIComponent(parts[0]);
       if (registry === 'quay.io') return 'https://quay.io/repository/' + repository;
       if (registry === 'lscr.io' && parts[0] === 'linuxserver' && parts.length === 2) {
         return 'https://docs.linuxserver.io/images/docker-' + encodeURIComponent(parts[1]) + '/';

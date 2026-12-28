@@ -256,9 +256,10 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
         return 'https://hub.docker.com/r/' + repository;
       }
       if (registry === 'ghcr.io' && parts.length > 1) {
-        // GHCR images follow owner/repository/package; the package is the final path segment.
-        if (parts.length < 3) return null;
-        return 'https://github.com/' + encodeURIComponent(parts[0]) + '/' + encodeURIComponent(parts[1]) + '/pkgs/container/' + encodeURIComponent(parts.slice(2).join('/'));
+        // For owner/package images, assume the repository has the same name as the package.
+        // For owner/repository/package images, use the explicit repository component.
+        var packageName = parts.length === 2 ? parts[1] : parts.slice(2).join('/');
+        return 'https://github.com/' + encodeURIComponent(parts[0]) + '/' + encodeURIComponent(parts[1]) + '/pkgs/container/' + encodeURIComponent(packageName);
       }
       if (registry === 'docker.elastic.co') return 'https://www.docker.elastic.co/r/' + encodeURIComponent(parts[0]);
       if (registry === 'quay.io') return 'https://quay.io/repository/' + repository;

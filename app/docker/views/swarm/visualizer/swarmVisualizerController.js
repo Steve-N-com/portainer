@@ -45,6 +45,7 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
       DisplayLimits: true,
       DisplayImage: true,
       DisplayRegistryIcons: false,
+      EnableLinks: false,
       DisplayStatus: true,
       DisplayUptime: true,
       refreshRate: '5',
@@ -92,6 +93,13 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
       $scope.$evalAsync(() => {
         $scope.state.DisplayLimits = enabled;
         $scope.changeDisplayLimits();
+      });
+    };
+
+    $scope.handleChangeEnableLinks = function handleChangeEnableLinks(enabled) {
+      $scope.$evalAsync(() => {
+        $scope.state.EnableLinks = enabled;
+        $scope.changeEnableLinks();
       });
     };
 
@@ -164,6 +172,10 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
     $scope.changeDisplayLimits = function () {
       var value = $scope.state.DisplayLimits;
       LocalStorage.storeSwarmVisualizerSettings('display_limits', value);
+    };
+
+    $scope.changeEnableLinks = function () {
+      LocalStorage.storeSwarmVisualizerSettings('enable_links', $scope.state.EnableLinks);
     };
 
     $scope.changeDisplayRegistryIcons = function () {
@@ -611,6 +623,9 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
 
       var displayLimits = LocalStorage.getSwarmVisualizerSettings('display_limits');
       if (displayLimits !== undefined && displayLimits !== null) $scope.state.DisplayLimits = displayLimits;
+
+      var enableLinks = LocalStorage.getSwarmVisualizerSettings('enable_links');
+      if (enableLinks !== undefined && enableLinks !== null) $scope.state.EnableLinks = enableLinks;
 
       var displayRegistryIcons = LocalStorage.getSwarmVisualizerSettings('display_registry_icons');
       if (displayRegistryIcons !== undefined && displayRegistryIcons !== null) $scope.state.DisplayRegistryIcons = displayRegistryIcons;

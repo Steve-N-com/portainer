@@ -256,7 +256,7 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
         return 'https://hub.docker.com/r/' + repository;
       }
       if (registry === 'ghcr.io' && parts.length > 1) {
-        return 'https://github.com/' + encodeURIComponent(parts[0]) + '?tab=packages';
+        return 'https://github.com/' + encodeURIComponent(parts[0]) + '/pkgs/container/' + encodeURIComponent(parts.slice(1).join('/'));
       }
       if (registry === 'quay.io') return 'https://quay.io/repository/' + repository;
       if (registry === 'lscr.io' && parts[0] === 'linuxserver' && parts.length === 2) {

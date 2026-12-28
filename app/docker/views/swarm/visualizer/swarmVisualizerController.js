@@ -45,6 +45,7 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
       DisplayLimits: true,
       DisplayImage: true,
       DisplayRegistryIcons: false,
+      EnableLinks: false,
       DisplayStatus: true,
       DisplayUptime: true,
       refreshRate: '5',
@@ -92,6 +93,13 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
       $scope.$evalAsync(() => {
         $scope.state.DisplayLimits = enabled;
         $scope.changeDisplayLimits();
+      });
+    };
+
+    $scope.handleChangeEnableLinks = function handleChangeEnableLinks(enabled) {
+      $scope.$evalAsync(() => {
+        $scope.state.EnableLinks = enabled;
+        $scope.changeEnableLinks();
       });
     };
 
@@ -166,6 +174,10 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
       LocalStorage.storeSwarmVisualizerSettings('display_limits', value);
     };
 
+    $scope.changeEnableLinks = function () {
+      LocalStorage.storeSwarmVisualizerSettings('enable_links', $scope.state.EnableLinks);
+    };
+
     $scope.changeDisplayRegistryIcons = function () {
       LocalStorage.storeSwarmVisualizerSettings('display_registry_icons', $scope.state.DisplayRegistryIcons);
     };
@@ -224,6 +236,35 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
       return firstPart;
     }
 
+    // Registry web interfaces are not standardized. Use known repository URLs
+    // where possible and the registry's repository path otherwise.
+    function repositoryUrlFromImage(image) {
+      if (typeof image !== 'string' || !image.trim()) return null;
+      var name = image.trim().split('@')[0];
+      if (/^(sha256:[a-f0-9]+|[a-f0-9]{64})$/i.test(name)) return null;
+      var registry = registryFromImage(name);
+      var parts = name.split('/');
+      var explicitRegistry = parts.length > 1 && (parts[0].indexOf('.') !== -1 || parts[0].indexOf(':') !== -1 || parts[0] === 'localhost');
+      if (explicitRegistry) parts.shift();
+      parts[parts.length - 1] = parts[parts.length - 1].split(':')[0];
+      if (!parts.every(function (part) { return /^[a-z0-9]+(?:[._-]+[a-z0-9]+)*$/i.test(part); })) return null;
+      if (!/^(?:[a-z0-9-]+\.)*[a-z0-9-]+(?::[0-9]+)?$/i.test(registry)) return null;
+      var repository = parts.map(encodeURIComponent).join('/');
+      if (['hub.docker.com', 'docker.io', 'index.docker.io', 'registry-1.docker.io'].indexOf(registry) !== -1) {
+        if (parts.length === 1) return 'https://hub.docker.com/_/' + repository;
+        if (parts[0] === 'library' && parts.length === 2) return 'https://hub.docker.com/_/' + encodeURIComponent(parts[1]);
+        return 'https://hub.docker.com/r/' + repository;
+      }
+      if (registry === 'ghcr.io' && parts.length > 1) {
+        return 'https://github.com/' + encodeURIComponent(parts[0]) + '?tab=packages';
+      }
+      if (registry === 'quay.io') return 'https://quay.io/repository/' + repository;
+      if (registry === 'lscr.io' && parts[0] === 'linuxserver' && parts.length === 2) {
+        return 'https://docs.linuxserver.io/images/docker-' + encodeURIComponent(parts[1]) + '/';
+      }
+      return 'https://' + registry + '/' + repository;
+    }
+
     function fetchRepositoryFavicon(registry) {
       if (repositoryFaviconCache.has(registry)) return repositoryFaviconCache.get(registry);
       // Some registries use the favicon of their parent service instead.
@@ -237,6 +278,7 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
     }
 
     function assignRepositoryFavicon(workload, image) {
+      workload.RepositoryUrl = repositoryUrlFromImage(image);
       var registry = registryFromImage(image);
       if (!registry || workload.RepositoryRegistry === registry) return;
       workload.RepositoryRegistry = registry;
@@ -611,6 +653,9 @@ angular.module('portainer.docker').controller('SwarmVisualizerController', [
 
       var displayLimits = LocalStorage.getSwarmVisualizerSettings('display_limits');
       if (displayLimits !== undefined && displayLimits !== null) $scope.state.DisplayLimits = displayLimits;
+
+      var enableLinks = LocalStorage.getSwarmVisualizerSettings('enable_links');
+      if (enableLinks !== undefined && enableLinks !== null) $scope.state.EnableLinks = enableLinks;
 
       var displayRegistryIcons = LocalStorage.getSwarmVisualizerSettings('display_registry_icons');
       if (displayRegistryIcons !== undefined && displayRegistryIcons !== null) $scope.state.DisplayRegistryIcons = displayRegistryIcons;
